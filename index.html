@@ -8,7 +8,14 @@
 <style>
 :root{color-scheme:dark;--bg:#08111f;--panel:#142238;--line:#2a3d59;--muted:#aab8cc;--blue:#54a6ff;--green:#20d36b}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#07101e,#10233d);color:#f4f7ff;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-main{width:min(100% - 28px,560px);margin:24px auto;padding-bottom:36px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.brand{
+main{width:min(100% - 28px,560px);margin:24px auto;padding-bottom:36px}header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:22px;
+  padding:4px 2px;
+}.brand{
   display:flex;
   align-items:center;
 }
@@ -22,11 +29,13 @@ main{width:min(100% - 28px,560px);margin:24px auto;padding-bottom:36px}header{di
 }
 
 .pill{
-  border:1px solid #385273;
-  color:#a9d5ff;
+  border:1px solid rgba(101,179,255,.25);
+  color:#91afd0;
   border-radius:99px;
   padding:6px 10px;
-  font-size:12px;
+  font-size:10px;
+  letter-spacing:1.2px;
+  background:rgba(15,35,65,.25);
 }
 h1{font-size:27px;line-height:1.15;margin:10px 0}p{color:var(--muted);line-height:1.5}.card{background:linear-gradient(145deg,#172943,#101d31);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 12px 35px #0004}
 .pick{display:block;border:2px dashed #4b78a7;border-radius:17px;padding:24px 14px;text-align:center;background:#0b1a2d;cursor:pointer}.pick .symbol{font-size:38px}.pick strong{display:block;font-size:18px;margin:7px}.small{font-size:13px;color:var(--muted)}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -38,7 +47,7 @@ button{width:100%;border:0;border-radius:14px;padding:15px 13px;font-size:16px;f
 <header>
   <div class="brand">
     <img src="./SW-HD.png" alt="SW-HD Logo"
-         style="width:180px;height:auto;display:block;">
+         style="width:145px;height:auto;display:block;">
   </div>
   <div class="pill">VIDEO OPTIMIZATION STUDIO</div>
 </header>
