@@ -41,5 +41,34 @@ async function loadEngine(){if(loaded)return;setStatus('Memuat mesin pemrosesan 
 await ffmpeg.load({coreURL:new URL('./assets/ffmpeg/ffmpeg-core.js',location.href).href,wasmURL:new URL('./assets/ffmpeg/ffmpeg-core.wasm',location.href).href});loaded=true;}
 $('processBtn').addEventListener('click',async()=>{if(!sourceFile)return;const btn=$('processBtn');btn.disabled=true;$('progress').hidden=false;$('progress').value=0;try{await loadEngine();setStatus('Menyiapkan video di memori HP…');const inName='input_video'+(sourceFile.name.toLowerCase().endsWith('.mov')?'.mov':'.mp4'),outName='statushd-output.mp4';await ffmpeg.writeFile(inName,new Uint8Array(await sourceFile.arrayBuffer()));setStatus('Memproses: denoise ringan, sharpen, dan encoding H.264…');const vf='hqdn3d=1.2:1.0:3:3,unsharp=5:5:0.45:3:3:0.0';await ffmpeg.exec(['-i',inName,'-vf',vf,'-c:v','libx264','-preset','ultrafast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-threads','1',outName]);const data=await ffmpeg.readFile(outName);outputBlob=new Blob([data.buffer],{type:'video/mp4'});if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(outputBlob);$('outputPreview').src=outputUrl;$('outSize').textContent=formatBytes(outputBlob.size);$('outResolution').textContent=videoMeta.w+' × '+videoMeta.h;$('result').hidden=false;$('progress').value=100;setStatus('Selesai! Video hasil sudah dibuat di perangkat. Bandingkan hasilnya sebelum diunggah ke Status WhatsApp.');try{await ffmpeg.deleteFile(inName);await ffmpeg.deleteFile(outName)}catch(e){}}catch(e){console.error(e);setStatus('Pemrosesan gagal: '+(e?.message||String(e))+' — coba video lebih pendek/kecil, lalu muat ulang halaman.');}finally{btn.disabled=false;}});
 $('saveBtn').addEventListener('click',()=>{if(!outputUrl)return;const a=document.createElement('a');a.href=outputUrl;a.download='StatusHD-optimized.mp4';document.body.appendChild(a);a.click();a.remove()});
-$('shareBtn').addEventListener('click',async()=>{if(!outputBlob)return;const file=new File([outputBlob],'StatusHD-optimized.mp4',{type:'video/mp4'});try{if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'StatusHD AI'});}else{setStatus('Fitur berbagi file tidak didukung browser ini. Unduh video dahulu, lalu lampirkan dari WhatsApp.');}}catch(e){if(e.name!=='AbortError')setStatus('Berbagi tidak berhasil. Unduh video dan bagikan manual melalui WhatsApp.')}});
+
+$('shareBtn').addEventListener('click', async () => {
+  if (!outputBlob) {
+    setStatus('Video hasil belum tersedia.');
+    return;
+  }
+
+  const file = new File(
+    [outputBlob],
+    'StatusHD-optimized.mp4',
+    { type: 'video/mp4' }
+  );
+
+  try {
+    if (navigator.share && navigator.canShare &&
+        navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'StatusHD AI',
+        text: 'Video hasil optimasi StatusHD AI'
+      });
+    } else {
+      setStatus('Menu berbagi tidak didukung. Silakan unduh video dan bagikan melalui WhatsApp.');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') {
+      setStatus('Berbagi gagal: ' + e.message + '. Gunakan tombol Unduh video hasil.');
+    }
+  }
+});
 </script></body></html>
