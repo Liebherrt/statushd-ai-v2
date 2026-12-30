@@ -45,7 +45,8 @@ $('saveBtn').addEventListener('click',()=>{if(!outputUrl)return;const a=document
 $('shareBtn').addEventListener('click', async () => {
   setStatus('Tombol Bagikan berhasil ditekan. Menguji fitur berbagi...');
   if (!outputBlob) {
-    return;
+  setStatus('Video hasil belum tersedia.');
+  return;
   }
 
   const file = new File(
