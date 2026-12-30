@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08111f">
+<title>StatusHD AI V2</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#122239;--line:#2a405e;--blue:#58aaff;--muted:#a1b2c9;--green:#25d366}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173354 0,transparent 36%),var(--bg);color:#f5f8fc;font:15px system-ui,sans-serif}main{width:min(100% - 30px,560px);margin:auto;padding:25px 0 42px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{font-size:23px;font-weight:850}.brand span{color:var(--blue)}.pill{border:1px solid #28583f;color:#8df0ae;background:#102b20;border-radius:30px;padding:6px 10px;font-size:11px;font-weight:750}
+h1{font-size:27px;line-height:1.15;margin:0 0 9px}p{color:var(--muted);line-height:1.55;margin:0}.card{background:linear-gradient(145deg,#14243a,#101b2c);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:18px}
+.pick{border:1.5px dashed #4b7098;background:#0b192a;border-radius:15px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:7px}.pick .symbol{font-size:34px}.small{font-size:12px;color:var(--muted)}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+video{width:100%;max-height:300px;border-radius:12px;background:#02060c;margin-top:13px;display:none}button{border:0;border-radius:13px;padding:14px 15px;font-size:14px;font-weight:760;cursor:pointer;width:100%;color:#061321;background:var(--blue);margin-top:11px}button:disabled{opacity:.42}.green{background:var(--green);color:#062012}.secondary{background:#24364f;color:#e9f2ff;border:1px solid #3a5271}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.info{background:#0a1727;border:1px solid #243650;border-radius:12px;padding:10px;min-width:0}.info span{display:block;font-size:11px;color:var(--muted)}.info b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.status{margin-top:12px;font-size:13px;color:#d3e2f4;line-height:1.45;min-height:20px}.progress{height:9px;background:#26364c;border-radius:20px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:linear-gradient(90deg,#378df0,#62d0ff);transition:width .2s}
+.note{font-size:12px;line-height:1.5;color:#c1cee0;margin-top:12px}.warning{border:1px solid #6a5430;background:#2b2418;border-radius:12px;padding:11px;color:#ffe1a5;font-size:12px;line-height:1.5;margin-top:13px}.hidden{display:none!important}footer{text-align:center;color:#8093ac;font-size:11px;margin-top:22px}
+</style></head>
+<body><main>
+<header><div class="brand">Status<span>HD</span> AI</div><div class="pill">V2 • LOCAL</div></header>
+<h1>Optimalkan video sebelum<br>dibagikan ke WhatsApp.</h1>
+<p>V2 memproses video di browser HP: denoise ringan, penajaman moderat, dan encoding ulang H.264 untuk menjaga keseimbangan kualitas dan ukuran.</p>
+<section class="card">
+<label class="pick" for="file"><div class="symbol">🎞️</div><strong>Pilih video dari galeri</strong><div class="small">MP4 disarankan • Maks. 100 MB dan 90 detik untuk uji coba HP</div></label>
+<input id="file" type="file" accept="video/*">
+<div id="source" class="grid hidden"><div class="info"><span>Nama video</span><b id="srcName">—</b></div><div class="info"><span>Ukuran sumber</span><b id="srcSize">—</b></div><div class="info"><span>Resolusi sumber</span><b id="srcRes">—</b></div><div class="info"><span>Durasi</span><b id="srcDur">—</b></div></div>
+<video id="preview" controls playsinline></video>
+<button id="process" disabled>✨ Proses & optimalkan video</button>
+<div id="progressWrap" class="hidden"><div class="progress"><div class="bar" id="bar"></div></div></div>
+<div id="status" class="status" role="status">Pilih video untuk memulai.</div>
+<div id="result" class="hidden"><div class="grid"><div class="info"><span>Ukuran hasil</span><b id="outSize">—</b></div><div class="info"><span>Resolusi hasil</span><b id="outRes">—</b></div></div>
+<video id="outPreview" controls playsinline></video><button id="share" class="green">Bagikan hasil ke WhatsApp</button><button id="download" class="secondary">Unduh video hasil optimasi</button></div>
+<div class="warning">Penting: ini belum memakai model AI generatif. Filter denoise dan sharpen dapat memperbaiki noise/ketajaman secara terbatas, tetapi tidak dapat mengembalikan detail yang sudah hilang. WhatsApp tetap dapat mengompresi video saat dijadikan Status.</div>
+<div class="note">File diproses di memori browser dan tidak diunggah ke server StatusHD AI. Koneksi internet diperlukan untuk memuat mesin FFmpeg dari CDN saat pertama kali digunakan.</div>
+</section><footer>StatusHD AI V2 • Pemrosesan lokal • Hasil bergantung pada kualitas sumber dan kemampuan HP</footer></main>
+<script type="module">
+const $=id=>document.getElementById(id);let sourceFile=null,sourceUrl=null,resultFile=null,resultUrl=null,engine=null,busy=false;
+const fmt=n=>n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+const say=t=>$('status').textContent=t;
+const dur=t=>Number.isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'—';
+$('file').addEventListener('change',()=>{const f=$('file').files?.[0];if(!f)return;if(!f.type.startsWith('video/')){say('Pilih file video yang valid.');return}if(f.size>100*1048576){say('Untuk uji coba HP, pilih video maksimal 100 MB.');$('file').value='';return}
+sourceFile=f;if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(f);$('preview').src=sourceUrl;$('preview').style.display='block';$('source').classList.remove('hidden');$('srcName').textContent=f.name;$('srcSize').textContent=fmt(f.size);$('srcRes').textContent='Membaca…';$('srcDur').textContent='Membaca…';
+$('preview').onloadedmetadata=()=>{$('srcRes').textContent=$('preview').videoWidth+' × '+$('preview').videoHeight;$('srcDur').textContent=dur($('preview').duration)};$('result').classList.add('hidden');$('process').disabled=false;say('Video siap. Tekan Proses & optimalkan video.');});
+async function loadEngine(){if(engine)return engine;say('Mengunduh mesin FFmpeg WebAssembly. Pertama kali bisa cukup lama; jangan tutup halaman.');
+const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js');
+const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');engine=new FFmpeg();
+engine.on('progress',({progress})=>{const p=Math.max(0,Math.min(1,progress||0));$('bar').style.width=Math.round(p*100)+'%';say('Sedang memproses video… '+Math.round(p*100)+'%')});
+const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');await engine.load({coreURL,wasmURL});return engine;}
+$('process').addEventListener('click',async()=>{if(!sourceFile||busy)return;busy=true;$('process').disabled=true;$('result').classList.add('hidden');$('progressWrap').classList.remove('hidden');$('bar').style.width='0%';const inName='source-input',outName='statushd-output.mp4';
+try{const ff=await loadEngine();const {fetchFile}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/esm/index.js');say('Menyiapkan video di memori perangkat…');await ff.writeFile(inName,await fetchFile(sourceFile));
+const filter='hqdn3d=1.2:1.2:4:4,unsharp=5:5:0.35:3:3:0.0,format=yuv420p';
+const args=['-i',inName,'-map','0:v:0','-map','0:a?','-vf',filter,'-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-map_metadata','0','-movflags','+faststart','-y',outName];
+say('Mengurangi noise, menajamkan secara moderat, dan mengodekan ulang…');const code=await ff.exec(args);if(code!==0)throw new Error('FFmpeg berhenti dengan kode '+code+'. Format atau codec sumber mungkin tidak didukung.');
+const data=await ff.readFile(outName);const blob=new Blob([data.buffer],{type:'video/mp4'});resultFile=new File([blob],sourceFile.name.replace(/\.[^.]+$/,'')+'-StatusHD.mp4',{type:'video/mp4'});if(resultUrl)URL.revokeObjectURL(resultUrl);resultUrl=URL.createObjectURL(resultFile);
+$('outPreview').src=resultUrl;$('outPreview').style.display='block';$('outSize').textContent=fmt(resultFile.size);$('outRes').textContent=$('preview').videoWidth+' × '+$('preview').videoHeight;$('result').classList.remove('hidden');$('bar').style.width='100%';const delta=(resultFile.size/sourceFile.size-1)*100;say('Selesai. Ukuran '+(delta<=0?'berkurang '+Math.abs(delta).toFixed(1)+'%':'bertambah '+delta.toFixed(1)+'%')+'. Periksa hasil sebelum dibagikan.');
+}catch(e){console.error(e);say('Pemrosesan gagal: '+(e?.message||String(e))+' Coba video lebih pendek/kecil atau muat ulang halaman.')}finally{busy=false;$('process').disabled=!sourceFile;try{await engine?.deleteFile(inName)}catch{}try{await engine?.deleteFile(outName)}catch{}}});
+$('download').addEventListener('click',()=>{if(!resultFile)return;const a=document.createElement('a');a.href=resultUrl;a.download=resultFile.name;document.body.appendChild(a);a.click();a.remove()});
+$('share').addEventListener('click',async()=>{if(!resultFile)return;try{if(navigator.share&&navigator.canShare?.({files:[resultFile]})){await navigator.share({files:[resultFile],title:'StatusHD AI - video dioptimalkan'});say('Menu berbagi terbuka. Pilih WhatsApp, lalu pilih Status.')}else say('Browser tidak mendukung berbagi file langsung. Unduh hasilnya lalu lampirkan melalui WhatsApp.')}catch(e){say(e.name==='AbortError'?'Berbagi dibatalkan.':'Gagal berbagi: '+e.message)}});
+</script></body></html>
