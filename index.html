@@ -27,7 +27,7 @@ button{width:100%;border:0;border-radius:14px;padding:15px 13px;font-size:16px;f
 <progress id="progress" max="100" value="0" hidden></progress><div id="status" class="status" role="status" aria-live="polite">Pilih video untuk memulai.</div>
 <div id="result" class="result" hidden><div class="details"><div class="detail"><span>Ukuran hasil</span><b id="outSize">—</b></div><div class="detail"><span>Resolusi hasil</span><b id="outResolution">—</b></div></div><video id="outputPreview" controls playsinline></video><button id="shareBtn" class="green">Bagikan hasil ke WhatsApp</button><button id="saveBtn" class="secondary">Unduh video hasil</button></div>
 <div class="notice"><b>Catatan penting:</b> pemrosesan ini melakukan encoding ulang H.264, pengurangan noise ringan, dan penajaman terbatas di perangkat. Ini bukan AI generatif dan tidak dapat mengembalikan detail yang sudah hilang. WhatsApp masih dapat mengompresi video ketika diunggah sebagai Status; tidak ada aplikasi web yang dapat menjamin Status bebas kompresi.</div>
-</section><footer>StatusHD AI • Pemrosesan di perangkat • Tidak mengunggah video ke server aplikasi</footer>
+</section><footer>SW-HD • Pemrosesan di perangkat • Tidak mengunggah video ke server aplikasi</footer>
 </main>
 <script src="./assets/ffmpeg/ffmpeg.js"></script>
 <script>
@@ -60,8 +60,8 @@ $('shareBtn').addEventListener('click', async () => {
         navigator.canShare({ files: [file] })) {
       await navigator.share({
         files: [file],
-        title: 'StatusHD AI',
-        text: 'Video hasil optimasi StatusHD AI'
+        title: 'SW-HD',
+text: 'Video hasil optimasi SW-HD'
       });
     } else {
       setStatus('Menu berbagi tidak didukung. Silakan unduh video dan bagikan melalui WhatsApp.');
