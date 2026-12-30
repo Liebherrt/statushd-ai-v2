@@ -1,0 +1,47 @@
+name: Prepare FFmpeg assets
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Unduh paket FFmpeg
+        run: |
+          mkdir -p /tmp/wrapper /tmp/core assets/ffmpeg
+
+          W=$(npm pack @ffmpeg/ffmpeg@0.12.15 --pack-destination /tmp/wrapper | tail -n 1)
+          C=$(npm pack @ffmpeg/core@0.12.10 --pack-destination /tmp/core | tail -n 1)
+
+          tar -xzf "/tmp/wrapper/$W" -C /tmp/wrapper
+          tar -xzf "/tmp/core/$C" -C /tmp/core
+
+          cp /tmp/wrapper/package/dist/umd/ffmpeg.js assets/ffmpeg/
+          cp /tmp/wrapper/package/dist/umd/814.ffmpeg.js assets/ffmpeg/
+          cp /tmp/core/package/dist/umd/ffmpeg-core.js assets/ffmpeg/
+          cp /tmp/core/package/dist/umd/ffmpeg-core.wasm assets/ffmpeg/
+
+      - name: Simpan aset ke repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ffmpeg/
+          if git diff --cached --quiet; then
+            echo "Aset sudah tersedia."
+          else
+            git commit -m "Add self-hosted FFmpeg assets"
+            git push
+          fi
