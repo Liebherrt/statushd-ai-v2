@@ -43,8 +43,8 @@ $('processBtn').addEventListener('click',async()=>{if(!sourceFile)return;const b
 $('saveBtn').addEventListener('click',()=>{if(!outputUrl)return;const a=document.createElement('a');a.href=outputUrl;a.download='StatusHD-optimized.mp4';document.body.appendChild(a);a.click();a.remove()});
 
 $('shareBtn').addEventListener('click', async () => {
+  setStatus('Tombol Bagikan berhasil ditekan. Menguji fitur berbagi...');
   if (!outputBlob) {
-    setStatus('Video hasil belum tersedia.');
     return;
   }
 
